@@ -1,7 +1,7 @@
 # roverlink
 
 The radio link between the Domer Rover base station and the rover. It replaces
-`../hieroglyphics/` and uses a new wire format, so the two cannot talk to each
+the legacy code in `../src/` (formerly `hieroglyphics/`) and uses a new wire format, so the two cannot talk to each
 other.
 
 Right now this is the **protocol core**: framing, acknowledgements, resends,

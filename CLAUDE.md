@@ -40,7 +40,7 @@ Integration notes, to verify on hardware before you rely on them:
 | Path | What it is |
 | --- | --- |
 | `radio_comms/roverlink/` | **New comms system** (pip package, stdlib only, no ROS). New work goes here. See its README |
-| `radio_comms/hieroglyphics/` | Legacy comms system, superseded by `roverlink` (incompatible wire format). Keep as a reference; don't extend it |
+| `radio_comms/src/` | Legacy comms system (formerly `hieroglyphics/`), superseded by `roverlink` (incompatible wire format). Keep as a reference; don't extend it |
 | `radio_comms/info_over_bullets_files/` | Scrappy one-off scripts for sending data over the Bullets or Wi-Fi (testing only) |
 | `radio_comms/*.py` | Scratch video tests (`simplevid.py`, `plsworkvideo.py`) |
 | `radio_comms/README.md` | **Main design doc**: hardware setup, IP table, protocol, scheduler, known issues and TODOs |
@@ -55,7 +55,7 @@ Integration notes, to verify on hardware before you rely on them:
 - Planned here: routes, TCP/serial transports, a channel simulator, a fake base station. The ROS 2
   translator node lives in capybara-software as a thin package that depends on `roverlink`.
 
-## Architecture quick reference (`radio_comms/hieroglyphics`, legacy)
+## Architecture quick reference (`radio_comms/src`, legacy)
 
 - **Rover / server:** `roverComms.py`. It runs three threads: read (main thread, pushes to `MessageQueue`),
   process (`roverMessageProcessor.py`) and send (`scheduler.py`).
@@ -89,10 +89,10 @@ python3 -m pip install -e radio_comms/roverlink
 (cd radio_comms/roverlink && python3 -m unittest discover -v) # all tests, no install needed
 roverlink-linktest listen / connect <host>   # two-machine test over UDP; docs/roverlink-link-test.md
 
-# hieroglyphics (legacy)
-python3 -m pip install opencv-python numpy pyserial pygame   # pyzmq is no longer used
+# legacy comms (radio_comms/src)
+python3 -m pip install -r radio_comms/requirements.txt
 
-cd radio_comms/hieroglyphics           # imports are flat (`from message import Message`)
+cd radio_comms/src                     # imports are flat (`from message import Message`)
 python3 roverComms.py                  # rover side: start FIRST
 python3 baseStationComms.py            # base station: kill this before the rover side
 python3 -m serial.tools.list_ports     # find the transceiver's port
@@ -101,7 +101,7 @@ python3 -m serial.tools.list_ports     # find the transceiver's port
 - Serial: 57600 baud. Set `port` near the top of each driver file.
 - Sockets: UDP port 9998, host `localhost` by default (second command-line argument). Real IPs are in `radio_comms/README.md`.
 - `roverlink` has unit tests (stdlib `unittest`); run them before every commit that touches it.
-  `hieroglyphics` has **no automated tests**, and there is **no CI**. To verify a `hieroglyphics` change, run
+  The legacy code in `radio_comms/src` has **no automated tests**, and there is **no CI**. To verify a change there, run
   `python3 -m py_compile` on the files you touched and, where possible, a localhost socket loopback (both
   sides on one machine).
 - Hardware tests (radios, Bullets, Jetson) are run by a human. **Never claim a hardware test passed.** Say

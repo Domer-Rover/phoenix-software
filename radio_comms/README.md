@@ -4,15 +4,15 @@ Repository for the code for the radio and communications system of the rover
 for the Domer Rover team, 2024-2026.
 
 > **New protocol:** [`roverlink/`](roverlink/README.md) supersedes
-> `hieroglyphics/`. It fixes the known issues below (IDs that never wrap,
+> the legacy code in `src/` (formerly `hieroglyphics/`). It fixes the known issues below (IDs that never wrap,
 > ever-growing sets of seen IDs, endless resends, a busy send loop) and uses a new
-> wire format, so it cannot talk to `hieroglyphics`. New work goes in
-> `roverlink/`; `hieroglyphics/` stays as a reference. The hardware and IP
+> wire format, so it cannot talk to the legacy code. New work goes in
+> `roverlink/`; `src/` stays as a reference. The hardware and IP
 > address sections below still apply to both.
 
 ## Maintainers
 
-**Please add your name and email below if you help maintain this codebase.***
+**Please add your name and email below if you help maintain this codebase.**
 
 - Henry Jochaniewicz (hjochani@nd.edu), graduating 2027
     - Please do not hestitate to contact me even after I graduate and really
@@ -105,7 +105,8 @@ git clone https://github.com/DomerRover2024-2025/PhoenixSoftware.git
 To see the most recent radio comms code:
 
 ```sh
-git checkout -b radiocomms origin/radiocomms
+git checkout -b radiocomms
+git checkout -b radiocomms origin/radiocomms # optionally, to set remote branch
 git pull origin radiocomms
 ```
 
@@ -136,26 +137,17 @@ To set up a virtual environment:
 - On Unix (Linux / Mac):
 
 ```sh
-python3 -m venv <environment_name>
+python3 -m venv <environment_name> # create
+source <environment_name>/bin/activate # activate
+python3 -m pip install -r requirements.txt # install
 ```
 
 - On Windows:
 
 ```sh
 python -m venv <environment_name>
-```
-
-To activate the virtual environment:
-- On Unix (Linux / Mac):
-
-```sh
-source <environment_name>/bin/activate
-```
-
-- On Windows:
-
-```sh
 .\<environment_name>\Scripts\Activate
+python -m pip install -r requirements.txt
 ```
 
 You will know this is successful if `(<environment_name>)` appears before your 
@@ -198,7 +190,6 @@ import <Import Name>
 
 | Package Name      | Import Name   | Reason                        |
 | ----------------- | ------------- | ----------------------------  |
-| `pyzmq`           | `zmq`         | For sockets (now unused)      |
 | `opencv-python`   | `cv2`         | Video feed and camera capture |
 | `numpy`           | `numpy`       | Array math                    |
 | `pyserial`        | `serial`      | Serial port communications    |
@@ -363,14 +354,14 @@ moving.
 On the client (user), run 
 
 ```sh
-python3 hieroglyphics/baseStationComms.py
+python3 src/baseStationComms.py
 ```
 
 if in the radio/comms directory. 
 On the server (rover), run
 
 ```sh
-python3 hieroglyphics/roverComms.py
+python3 src/roverComms.py
 ```
 
 ### Over the 900MHz transceivers
@@ -440,8 +431,7 @@ or just `localhost` if running on a single computer.
 ## Overall Code Structure
 
 There are two main directories.
-- `hieroglyphics`, which was called as such because of how difficult this was
-initally to me, contains the real code for the communications system. It was
+- `src`, contains the real code for the communications system. It was
 originally designed only for the 900MHz system, but I believe it should
 be used for both now for simplicity's sake.
 - `info_over_bullet_files`, which holds a bunch of disparate files
